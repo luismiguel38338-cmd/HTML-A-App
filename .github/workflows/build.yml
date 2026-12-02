@@ -2,10 +2,16 @@ name: Compilar APK y Ejecutar Pruebas
 
 on:
   push:
-    branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -22,6 +28,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Aceptar licencias de Android SDK
+        run: yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
       - name: Configurar caché de Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -31,9 +43,13 @@ jobs:
       - name: Preparar debug.keystore si no existe
         run: |
           if [ ! -f debug.keystore ]; then
-            keytool -genkeypair -v -keystore debug.keystore -storepass android \
-              -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
-              -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            if [ -f debug.keystore.base64 ]; then
+              base64 -d debug.keystore.base64 > debug.keystore
+            else
+              keytool -genkeypair -v -keystore debug.keystore -storepass android \
+                -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+                -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
 
       - name: Ejecutar pruebas unitarias y Robolectric
@@ -42,9 +58,22 @@ jobs:
       - name: Compilar APK Debug
         run: ./gradlew assembleDebug --stacktrace
 
+      - name: Verificar APK generado
+        run: ls -lh app/build/outputs/apk/debug/*.apk
+
       - name: Subir APK compilado como artefacto
         uses: actions/upload-artifact@v4
         with:
           name: html-a-app-rd-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Resumen de descarga del APK
+        if: success()
+        run: |
+          {
+            echo "## APK compilado correctamente"
+            echo ""
+            echo "Descarga el artefacto **\`html-a-app-rd-debug-apk\`** desde la sección **Artifacts** en la parte inferior de esta ejecución para obtener \`app-debug.apk\`."
+          } >> "$GITHUB_STEP_SUMMARY"
