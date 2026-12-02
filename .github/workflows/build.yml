@@ -1,0 +1,50 @@
+name: Compilar APK y Ejecutar Pruebas
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: assembleDebug y testDebugUnitTest
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Configurar caché de Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Dar permisos de ejecución al Gradle Wrapper
+        run: chmod +x gradlew
+
+      - name: Preparar debug.keystore si no existe
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android \
+              -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+              -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Ejecutar pruebas unitarias y Robolectric
+        run: ./gradlew testDebugUnitTest --stacktrace
+
+      - name: Compilar APK Debug
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Subir APK compilado como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: html-a-app-rd-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

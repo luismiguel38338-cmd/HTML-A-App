@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HTML a App RD</string>
+    <string name="brand_name">LM Produce</string>
+    <string name="home_tagline">Tu código HTML hecho aplicación.</string>
+    <string name="action_paste_html">PEGAR CÓDIGO HTML</string>
+    <string name="action_import_file">IMPORTAR ARCHIVO O ZIP</string>
+    <string name="section_my_conversions">Mis conversiones</string>
+    <string name="badge_ready">LISTA</string>
+    <string name="editor_title">EDITOR HTML</string>
+    <string name="action_preview">VISTA PREVIA</string>
+    <string name="action_convert">CONVERTIR</string>
+    <string name="config_title">DATOS DE TU APP</string>
+    <string name="field_app_name">Nombre de la app</string>
+    <string name="field_app_icon">Icono de la app</string>
+    <string name="action_change_icon">CAMBIAR ICONO</string>
+    <string name="switch_fullscreen">Pantalla completa</string>
+    <string name="switch_offline">Sin conexión (offline)</string>
+    <string name="action_create_app">CREAR APLICACIÓN</string>
+    <string name="result_title">¡TU APP ESTÁ LISTA!</string>
+    <string name="action_save_apk">GUARDAR APK</string>
+    <string name="action_share_apk">COMPARTIR APK</string>
+    <string name="action_create_another">Crear otra app</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "HTML a App RD",
+  "description": "Convierte código HTML, CSS y JS o proyectos ZIP en aplicaciones Android reales y firmadas directamente en tu teléfono.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
